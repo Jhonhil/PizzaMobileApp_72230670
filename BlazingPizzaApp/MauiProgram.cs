@@ -1,5 +1,7 @@
 ﻿using BlazingPizzaApp.Data;
 using BlazingPizzaApp.Model;
+using BlazingPizzaApp.Services;
+using Microsoft.Extensions.Logging;
 
 namespace BlazingPizzaApp;
 
@@ -19,6 +21,7 @@ public static class MauiProgram
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
+        builder.Logging.AddDebug();
 #endif
 
         // Client HTTP untuk API Backend
@@ -30,6 +33,7 @@ public static class MauiProgram
         // Registrasi Service Dependensi
         builder.Services.AddScoped<IPizzaSpecials, PizzaSpecialsServices>();
         builder.Services.AddScoped<OrderState>();
+        builder.Services.AddSingleton<NoteDatabase>();
 
         return builder.Build();
     }

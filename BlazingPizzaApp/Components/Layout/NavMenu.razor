@@ -1,5 +1,4 @@
-﻿
-<div class="top-bar">
+﻿<div class="top-bar">
     <a class="logo" href="">
         <img src="img/logo.svg" />
     </a>
@@ -13,28 +12,19 @@
         <img src="img/bike.svg" />
         <div>My Orders</div>
     </NavLink>
-</div>
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Blazing Pizza</a>
-    </div>
-</div>
 
-<input type="checkbox" id="navbar-toggler" class="navbar-toggler" />
+    <NavLink href="geolocation" class="nav-tab">
+        <img src="img/bike.svg" />
+        <div>Geolocation</div>
+    </NavLink>
 
-<div class="nav-scrollable" onclick="document.getElementById('navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> GET PIZZA
-            </NavLink>
-        </div>
+    <NavLink href="preferences" class="nav-tab">
+        <img src="img/pizza-slice.svg" />
+        <div>Preferences</div>
+    </NavLink>
 
-        <!-- TAUTAN BARU: Menguji Parameter Rute & Query String -->
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="pizza/Margherita?extratopping=Pineapple">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> DETAIL PIZZA
-            </NavLink>
-        </div>
-    </nav>
+    <NavLink href="sqlite" class="nav-tab">
+        <img src="img/bike.svg" />
+        <div>SQLite</div>
+    </NavLink>
 </div>

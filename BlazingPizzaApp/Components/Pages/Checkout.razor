@@ -4,7 +4,7 @@
 @using BlazingPizzaApp.Data
 @using BlazingPizzaApp.Components.Shared
 @inject OrderState OrderState
-@inject HttpClient HttpClient
+@inject IPizzaSpecials PizzaSpecialsService
 @inject NavigationManager NavigationManager
 
 <div class="main">
@@ -27,7 +27,7 @@
             </div>
         </div>
 
-        <button class="checkout-button btn btn-warning" type="submit" disabled=@isError>
+        <button class="checkout-button btn btn-warning" type="submit" disabled="@(isError || isSubmitting)">
             Place order
         </button>
     </EditForm>
@@ -37,6 +37,7 @@
     Order Order => OrderState.Order;
     private EditContext editContext = default!;
     bool isError = true;
+    bool isSubmitting;
 
     protected override void OnInitialized()
     {
@@ -57,10 +58,16 @@
 
     async Task PlaceOrder()
     {
-        var response = await HttpClient.PostAsJsonAsync("orders", OrderState.Order);
-        var newOrderId = await response.Content.ReadFromJsonAsync<int>();
-
-        OrderState.ResetOrder();
-        NavigationManager.NavigateTo($"myorders/{newOrderId}");
+        isSubmitting = true;
+        try
+        {
+            var newOrderId = await PizzaSpecialsService.PlaceOrderAsync(OrderState.Order);
+            OrderState.ResetOrder();
+            NavigationManager.NavigateTo($"myorders/{newOrderId}");
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
     }
 }

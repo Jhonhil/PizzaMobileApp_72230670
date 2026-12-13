@@ -2,6 +2,8 @@
 @using BlazingPizzaApp.Data
 @using BlazingPizzaApp.Model
 @using BlazingPizzaApp.Components.Shared
+@using Microsoft.Maui.Networking
+@implements IDisposable
 @inject IPizzaSpecials PizzaSpecialsService
 @inject OrderState OrderState
 @inject NavigationManager NavManager
@@ -11,6 +13,10 @@
     <!-- Bagian Kiri: Daftar Pizza -->
     <div class="main">
         <h1>Blazing Pizzas</h1>
+
+        <div class="alert @(isConnected ? "alert-success" : "alert-warning")" role="alert">
+            <strong>@(isConnected ? "Online" : "Offline")</strong> - @connectivityMessage
+        </div>
 
         @if (isLoading)
         {
@@ -93,9 +99,13 @@
     private List<PizzaSpecial> pizzaSpecials = new();
     private bool isLoading = true;
     private string errorMessage = "";
+    private bool isConnected;
+    private string connectivityMessage = "Checking network...";
 
     protected override async Task OnInitializedAsync()
     {
+        Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
+        UpdateConnectivityStatus(Connectivity.Current.NetworkAccess);
         await LoadPizzas();
     }
 
@@ -105,6 +115,14 @@
         {
             isLoading = true;
             errorMessage = "";
+
+            if (!isConnected)
+            {
+                pizzaSpecials.Clear();
+                errorMessage = "No internet connection. Check your network and try again.";
+                return;
+            }
+
             pizzaSpecials = (await PizzaSpecialsService.GetPizzaSpecialsAsync()).ToList();
 
             if (pizzaSpecials.Count == 0)
@@ -114,7 +132,7 @@
         }
         catch (Exception ex)
         {
-            errorMessage = $"Failed to load pizzas: {ex.Message}. Make sure the API is running at https://localhost:7219/";
+            errorMessage = $"Failed to load pizzas: {ex.Message}. Make sure the API is running at http://localhost:7219/";
         }
         finally
         {
@@ -125,6 +143,37 @@
     private async Task RetryLoadPizzas()
     {
         await LoadPizzas();
+    }
+
+    private async void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e)
+    {
+        UpdateConnectivityStatus(e.NetworkAccess);
+
+        if (isConnected && !pizzaSpecials.Any())
+        {
+            await LoadPizzas();
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateConnectivityStatus(NetworkAccess networkAccess)
+    {
+        isConnected = networkAccess == NetworkAccess.Internet || networkAccess == NetworkAccess.ConstrainedInternet;
+
+        connectivityMessage = networkAccess switch
+        {
+            NetworkAccess.Internet => "Internet connection available",
+            NetworkAccess.ConstrainedInternet => "Limited internet access",
+            NetworkAccess.Local => "Local network only",
+            NetworkAccess.None => "No internet connection",
+            _ => "Network status unknown"
+        };
+    }
+
+    public void Dispose()
+    {
+        Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
     }
 
     private void ViewPizzaDetail(string pizzaName)

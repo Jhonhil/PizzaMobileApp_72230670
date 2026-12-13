@@ -46,6 +46,7 @@ form {
     padding: 0 1rem;
     flex-shrink: 0;
     width: 100%;
+    overflow-x: auto;
     z-index: 1030;
 }
 

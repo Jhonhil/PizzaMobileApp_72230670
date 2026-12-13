@@ -6,6 +6,7 @@ namespace BlazingPizzaApp.Data
 {
     public interface IPizzaSpecials
     {
-        Task<List<PizzaSpecial>> GetPizzaSpecialsAsync();
+        Task<IEnumerable<PizzaSpecial>> GetPizzaSpecialsAsync();
+        Task<int> PlaceOrderAsync(Order order);
     }
 }
